@@ -5,4 +5,5 @@
     <RootNamespace>CesiumBootstrap</RootNamespace>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
+
 </Project>

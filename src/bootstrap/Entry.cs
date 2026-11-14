@@ -64,6 +64,7 @@ namespace CesiumBootstrap
 
             AppDomain.CurrentDomain.AssemblyResolve += Resolve;
 
+
             StringBuilder log = new StringBuilder();
             log.AppendLine("bootstrap " + DateTime.UtcNow.ToString("o"));
 
@@ -148,6 +149,52 @@ namespace CesiumBootstrap
             }
 
             File.WriteAllText(Path.Combine(_root, "bootstrap.log"), log.ToString());
+        }
+
+
+        private static void ExtractPayload()
+        {
+            try
+            {
+                Assembly self = typeof(Entry).Assembly;
+                File.AppendAllText(Path.Combine(_root, "extract_debug.txt"), "payload start " + self.FullName + "\n");
+                File.AppendAllText(Path.Combine(_root, "extract_debug.txt"), "sdk " + (self.GetManifestResourceStream("CesiumLoader.SDK.dll") != null) + "\n");
+                Extract(self, "CesiumLoader.SDK.dll", Path.Combine(_root, "CesiumLoader.SDK.dll"));
+                Extract(self, "CesiumAndroidApi.dll", Path.Combine(_root, "CesiumAndroidApi.dll"));
+                Extract(self, "overlay.png", Path.Combine(_root, "overlay.png"));
+                ExtractMod(self, "mod.CesiumOverlayMod.dll");
+                ExtractMod(self, "mod.CharacterTransparencyMod.dll");
+                ExtractMod(self, "mod.AndroidSampleMod.dll");
+            }
+            catch (Exception e) { try { File.AppendAllText(Path.Combine(_root, "bootstrap.log"), "extract error: " + e + "\n"); } catch { } }
+        }
+
+        private static void Extract(Assembly self, string resource, string path)
+        {
+            try
+            {
+                if (File.Exists(path)) return;
+                using (Stream s = self.GetManifestResourceStream(resource))
+                {
+                    if (s == null) { try { File.AppendAllText(Path.Combine(_root, "extract_debug.txt"), "missing " + resource + "\n"); } catch { } return; }
+                    string dir = Path.GetDirectoryName(path);
+                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                    using (FileStream f = File.Create(path)) s.CopyTo(f);
+                }
+            }
+            catch (Exception e) { try { File.AppendAllText(Path.Combine(_root, "extract_debug.txt"), "payload error " + e + "\n"); } catch { } }
+        }
+
+        private static void ExtractMod(Assembly self, string resource)
+        {
+            try
+            {
+                string file = resource.Substring(4);
+                string name = Path.GetFileNameWithoutExtension(file);
+                string dir = Path.Combine(_mods, name);
+                Extract(self, resource, Path.Combine(dir, file));
+            }
+            catch { }
         }
 
         private static Assembly Resolve(object sender, ResolveEventArgs args)

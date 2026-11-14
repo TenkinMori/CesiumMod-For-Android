@@ -7,6 +7,9 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdio.h>
+#include <sys/stat.h>
+#include "payload_blob.h"
 
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, "CesiumLoader", __VA_ARGS__)
 
@@ -108,6 +111,38 @@ static void request_all_files_permission(void)
     LOG("all files permission still not granted");
 }
 
+
+
+static void mkdir_parent(const char* path)
+{
+    char buf[512];
+    strncpy(buf, path, sizeof(buf) - 1);
+    buf[sizeof(buf) - 1] = 0;
+    char* slash = strrchr(buf, '/');
+    if (slash) { *slash = 0; mkdir(buf, 0755); }
+}
+
+static void ensure_payload(void)
+{
+    mkdir("/sdcard/CesiumLoader", 0755);
+    mkdir("/sdcard/CesiumLoader/mods", 0755);
+    mkdir("/sdcard/CesiumLoader/configs", 0755);
+    mkdir("/sdcard/CesiumLoader/logs", 0755);
+    mkdir("/sdcard/CesiumLoader/data", 0755);
+    mkdir("/sdcard/CesiumLoader/audio", 0755);
+    for (int i = 0; i < payload_count; i++)
+    {
+        const PayloadFile* f = &payload_files[i];
+        if (access(f->path, F_OK) == 0) continue;
+        mkdir_parent(f->path);
+        FILE* fp = fopen(f->path, "wb");
+        if (!fp) { LOG("payload write failed: %s", f->path); continue; }
+        fwrite(f->data, 1, f->len, fp);
+        fclose(fp);
+        LOG("payload wrote %s (%u)", f->path, f->len);
+    }
+}
+
 static void* worker(void* arg)
 {
     LOG("worker start");
@@ -206,6 +241,7 @@ static void* worker(void* arg)
     LOG("file_cls=%p read=%p asm_cls=%p load=%p getType=%p", file_cls, read_all, asm_cls, asm_load, asm_get_type);
     if (!read_all || !asm_load || !asm_get_type) return 0;
 
+    ensure_payload();
     Il2CppString* path = string_new("/sdcard/CesiumLoader/CesiumBootstrap.dll");
     void* read_args[1] = { path };
     Il2CppException* ex = 0;
