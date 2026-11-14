@@ -1,4 +1,6 @@
-﻿# CesiumMod For Android
+﻿> 悬浮窗、开发者接口和 mod 移植件已迁到新仓库：[CesiumLoader-Android-MOD](https://github.com/TenkinMori/CesiumLoader-Android-MOD)。本仓库保留加载器 / APK / 打包脚本。
+
+# CesiumMod For Android
 
 > **游戏：吉星派对（Astral Party）**
 > 非 root / 不用 Shizuku 的 Android 端 CesiumLoader 方案
@@ -115,6 +117,7 @@ AndroidApi.Log("hello android");
 ## 许可
 
 MIT（见 `LICENSE`）。仅用于个人学习与单机/私人环境，使用风险自负。
+
 
 
 
