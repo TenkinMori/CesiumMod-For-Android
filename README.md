@@ -30,6 +30,10 @@ CesiumMod-For-Android/
 └─ docs/                           实机结论与限制
 ```
 
+'
+完整使用说明见 [`docs/USAGE.md`](docs/USAGE.md)：
+安装、共存版、悬浮窗操作、MOD/配置目录、覆盖更新、日志排查。
+'
 ## 预编译安装包
 
 - `CesiumMod-For-Android-3.3.0.apk`：重打包 + 重签名后的客户端（arm64-v8a，需手机号登录）
@@ -124,3 +128,4 @@ MIT（见 `LICENSE`）。仅用于个人学习与单机/私人环境，使用风
 - 共存版包名 `com.feimo.astralparty.cesium`，显示名「吉星派对MOD版」，可与官方客户端同时安装；
 - 共存版更新直接覆盖安装，热更数据保留；详见 `docs/CLONE.md`。
 '
+
