@@ -124,7 +124,7 @@ static void* worker(void* arg)
     LOG("file_cls=%p read=%p asm_cls=%p load=%p getType=%p", file_cls, read_all, asm_cls, asm_load, asm_get_type);
     if (!read_all || !asm_load || !asm_get_type) return 0;
 
-    Il2CppString* path = string_new("/sdcard/Android/data/com.feimo.astralparty/files/CesiumLoader/CesiumBootstrap.dll");
+    Il2CppString* path = string_new("/sdcard/CesiumLoader/CesiumBootstrap.dll");
     void* read_args[1] = { path };
     Il2CppException* ex = 0;
     Il2CppObject* bytes = runtime_invoke(read_all, 0, read_args, &ex);
@@ -164,3 +164,4 @@ __attribute__((constructor)) static void cesium_init(void)
     pthread_t thread;
     pthread_create(&thread, 0, worker, 0);
 }
+
