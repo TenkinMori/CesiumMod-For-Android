@@ -130,6 +130,11 @@ static void ensure_payload(void)
     mkdir("/sdcard/CesiumLoader/logs", 0755);
     mkdir("/sdcard/CesiumLoader/data", 0755);
     mkdir("/sdcard/CesiumLoader/audio", 0755);
+    mkdir("/sdcard/CesiumLoader/audio-schemes", 0755);
+    mkdir("/sdcard/CesiumLoader/bootstrap", 0755);
+    mkdir("/sdcard/CesiumLoader/skins", 0755);
+    mkdir("/sdcard/CesiumLoader/speed", 0755);
+    mkdir("/sdcard/CesiumLoader/window", 0755);
     for (int i = 0; i < payload_count; i++)
     {
         const PayloadFile* f = &payload_files[i];

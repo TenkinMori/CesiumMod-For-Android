@@ -38,6 +38,11 @@ namespace CesiumBootstrap
             Directory.CreateDirectory(Path.Combine(_root, "configs"));
             Directory.CreateDirectory(Path.Combine(_root, "data"));
             Directory.CreateDirectory(Path.Combine(_root, "audio"));
+            Directory.CreateDirectory(Path.Combine(_root, "audio-schemes"));
+            Directory.CreateDirectory(Path.Combine(_root, "bootstrap"));
+            Directory.CreateDirectory(Path.Combine(_root, "skins"));
+            Directory.CreateDirectory(Path.Combine(_root, "speed"));
+            Directory.CreateDirectory(Path.Combine(_root, "window"));
             Directory.CreateDirectory(_mods);
 
             // 把 mods/<mod>/config.json 迁到 configs/<mod>.json，让配置都在外面
