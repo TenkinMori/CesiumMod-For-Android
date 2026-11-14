@@ -28,6 +28,20 @@ CesiumMod-For-Android/
 └─ docs/                           实机结论与限制
 ```
 
+## 预编译安装包
+
+- `CesiumMod-For-Android-3.3.0.apk`：重打包 + 重签名后的客户端（arm64-v8a，需手机号登录）
+- `CesiumLoader.zip`：解压到手机存储根目录，得到 `/sdcard/CesiumLoader/`
+
+安装：
+
+1. 卸载官方「吉星派对」；
+2. 安装 APK；
+3. 把 `CesiumLoader` 解压到 `/sdcard/`；
+4. 系统设置 → 应用 → 吉星派对 → 特殊权限 → 所有文件访问 → 允许
+   （或 `adb shell appops set com.feimo.astralparty MANAGE_EXTERNAL_STORAGE allow`）；
+5. 启动游戏，手机号登录；首次会重新下载约 6 GB 热更。
+
 ## 构建
 
 ### 1. 编译 loader
@@ -88,4 +102,5 @@ java -jar uber-apk-signer.jar -a <输出.apk> -o signed --allowResign
 ## 许可
 
 MIT（见 `LICENSE`）。仅用于个人学习与单机/私人环境，使用风险自负。
+
 
