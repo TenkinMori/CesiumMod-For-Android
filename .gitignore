@@ -3,3 +3,5 @@ obj/
 *.user
 .vs/
 dist/.clangtmp/
+
+dist/*.apk

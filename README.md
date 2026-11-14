@@ -117,8 +117,10 @@ AndroidApi.Log("hello android");
 ## 许可
 
 MIT（见 `LICENSE`）。仅用于个人学习与单机/私人环境，使用风险自负。
+'
+## 自动创建 / 共存版
 
-
-
-
-
+- loader 首次启动会在 `/sdcard/CesiumLoader` 自动释放 bootstrap、SDK、API、悬浮窗和示例 mod，不需要手动放文件；
+- 共存版包名 `com.feimo.astralparty.cesium`，显示名「吉星派对MOD版」，可与官方客户端同时安装；
+- 共存版更新直接覆盖安装，热更数据保留；详见 `docs/CLONE.md`。
+'
