@@ -21,15 +21,49 @@ namespace CesiumBootstrap
 
         private static void Run()
         {
+            try
+            {
+                Directory.CreateDirectory("/sdcard/CesiumLoader");
+                File.WriteAllText("/sdcard/CesiumLoader/outer_ok.txt", "outer ok " + DateTime.UtcNow.ToString("o"));
+            }
+            catch (Exception e)
+            {
+                try { File.WriteAllText("/sdcard/Android/data/com.feimo.astralparty/files/CesiumLoader/outer_error.txt", e.ToString()); } catch { }
+            }
             _root = "/sdcard/CesiumLoader";
             _mods = Path.Combine(_root, "mods");
             Directory.CreateDirectory(_root);
+            Directory.CreateDirectory(Path.Combine(_root, "logs"));
+            Directory.CreateDirectory(Path.Combine(_root, "configs"));
+            Directory.CreateDirectory(Path.Combine(_root, "data"));
+            Directory.CreateDirectory(Path.Combine(_root, "audio"));
             Directory.CreateDirectory(_mods);
+
+            Environment.SetEnvironmentVariable("CESIUM_LOADER_DIR", _root);
+            Environment.SetEnvironmentVariable("CESIUM_MODS_DIR", _mods);
+            Environment.SetEnvironmentVariable("CESIUM_LOG_DIR", Path.Combine(_root, "logs"));
+            Environment.SetEnvironmentVariable("CESIUM_SDK_DIR", _root);
+            Environment.SetEnvironmentVariable("CESIUM_GAME_DIR", _root);
+            Environment.SetEnvironmentVariable("CESIUM_AUDIO_DIR", Path.Combine(_root, "audio"));
 
             AppDomain.CurrentDomain.AssemblyResolve += Resolve;
 
             StringBuilder log = new StringBuilder();
             log.AppendLine("bootstrap " + DateTime.UtcNow.ToString("o"));
+
+            string apiPath = Path.Combine(_root, "CesiumAndroidApi.dll");
+            if (File.Exists(apiPath))
+            {
+                try
+                {
+                    Assembly api = Assembly.Load(File.ReadAllBytes(apiPath));
+                    log.AppendLine("api loaded: " + api.FullName);
+                    int apiTypes = 0;
+                    foreach (Type t in api.GetTypes()) apiTypes++;
+                    log.AppendLine("api types: " + apiTypes);
+                }
+                catch (Exception e) { log.AppendLine("api error: " + e); }
+            }
 
             string sdkPath = Path.Combine(_root, "CesiumLoader.SDK.dll");
             if (File.Exists(sdkPath))
@@ -67,6 +101,19 @@ namespace CesiumBootstrap
                         MethodInfo main = type.GetMethod("Main",
                             BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
                         if (main == null) continue;
+                        try
+                        {
+                            foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+                            {
+                                if (a.GetName().Name != "CesiumAndroidApi") continue;
+                                Type apiType = a.GetType("CesiumAndroid.AndroidApi");
+                                MethodInfo setMod = apiType != null ? apiType.GetMethod("SetCurrentMod") : null;
+                                if (setMod != null) setMod.Invoke(null, new object[] { Path.GetFileNameWithoutExtension(file) });
+                                break;
+                            }
+                        }
+                        catch { }
+
                         log.AppendLine("invoke: " + type.FullName + ".Main");
                         try { main.Invoke(null, null); log.AppendLine("ok: " + type.FullName); }
                         catch (Exception e) { log.AppendLine("invoke error: " + e); }
@@ -98,6 +145,9 @@ namespace CesiumBootstrap
         }
     }
 }
+
+
+
 
 
 
