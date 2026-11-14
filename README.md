@@ -91,6 +91,19 @@ java -jar uber-apk-signer.jar -a <输出.apk> -o signed --allowResign
 
 > 注意：`/sdcard/CesiumLoader` 是公共目录，APK 需要声明 `MANAGE_EXTERNAL_STORAGE`，并在系统设置里授予「所有文件访问」权限（或 `adb shell appops set com.feimo.astralparty MANAGE_EXTERNAL_STORAGE allow`）。
 
+## 开发者接口
+
+- `src/android-api/` → `CesiumAndroidApi.dll`：Android 适配接口（路径、日志、配置、悬浮窗开关注册）
+- `docs/ANDROID-API.md`：接口说明与示例
+- `samples/AndroidSampleMod/`：最小示例 mod
+
+```csharp
+using CesiumAndroid;
+
+AndroidApi.RegisterToggle("my.enabled", "我的开关", () => _enabled, v => _enabled = v);
+AndroidApi.Log("hello android");
+```
+
 ## 已知限制
 
 1. **TapTap 登录不可用**：TapTap SDK 校验 APK 签名，重签名后登录失败；手机号登录正常。
@@ -102,6 +115,7 @@ java -jar uber-apk-signer.jar -a <输出.apk> -o signed --allowResign
 ## 许可
 
 MIT（见 `LICENSE`）。仅用于个人学习与单机/私人环境，使用风险自负。
+
 
 
 
