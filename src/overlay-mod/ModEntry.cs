@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using CesiumLoader.SDK.Mods;
 using CesiumAndroid;
+using CesiumLoader.SDK.Mods;
 using CesiumOverlayMod;
 using UnityEngine;
 
@@ -26,11 +26,12 @@ public static class ModEntry
 public sealed class OverlayController : ModBase
 {
     public static bool Open;
-    public static Rect WindowRect = new Rect(120, 220, 320, 420);
+    public static Rect WindowRect = new Rect(120, 200, 560, 440);
     public static Texture2D Icon;
+    public static string SelectedMod;
 
     public override string Name { get { return "Cesium Overlay"; } }
-    public override string Version { get { return "0.2.0"; } }
+    public override string Version { get { return "0.3.0"; } }
 
     public override void OnInitialize()
     {
@@ -105,10 +106,20 @@ public sealed class OverlayBehaviour : MonoBehaviour
     private static Vector2 _downPos;
     private static Vector2 _dragStartPos;
     private static bool _guiLogged;
+    private static bool _styled;
 
     private void OnGUI()
     {
         if (!_guiLogged) { _guiLogged = true; OverlayController.DebugFile("OnGUI"); }
+        if (!_styled)
+        {
+            _styled = true;
+            float sw = Screen.width, sh = Screen.height;
+            OverlayController.WindowRect = new Rect(sw * 0.06f, sh * 0.10f, sw * 0.88f, sh * 0.80f);
+            GUI.skin.label.fontSize = 28;
+            GUI.skin.button.fontSize = 28;
+            GUI.skin.toggle.fontSize = 28;
+        }
 
         Rect button = new Rect(_buttonPos.x, _buttonPos.y, 160, 160);
 
@@ -146,29 +157,84 @@ public sealed class OverlayBehaviour : MonoBehaviour
 
     private static void DrawWindow(int id)
     {
-        GUILayout.BeginVertical();
-        if (GUILayout.Button("Close")) OverlayController.Open = false;
+        Color old = GUI.backgroundColor;
+        GUI.backgroundColor = new Color(0.10f, 0.10f, 0.14f, 0.98f);
 
-        List<ActionItem> items = AndroidApi.Actions;
-        for (int i = 0; i < items.Count; i++)
+        GUILayout.BeginHorizontal();
+
+        GUILayout.BeginVertical(GUILayout.Width(Mathf.Max(260f, Screen.width * 0.20f)));
+        GUI.backgroundColor = new Color(0.16f, 0.16f, 0.22f, 1f);
+        GUILayout.Label("MODS", GUILayout.Height(40));
+
+        List<string> mods = AndroidApi.GetModIds();
+        if (string.IsNullOrEmpty(OverlayController.SelectedMod) && mods.Count > 0)
+            OverlayController.SelectedMod = mods[0];
+
+        for (int i = 0; i < mods.Count; i++)
         {
-            ActionItem item = items[i];
-            if (item.IsToggle)
+            string modId = mods[i];
+            bool selected = string.Equals(modId, OverlayController.SelectedMod, StringComparison.OrdinalIgnoreCase);
+            GUI.backgroundColor = selected
+                ? new Color(0.28f, 0.45f, 0.75f, 1f)
+                : new Color(0.20f, 0.20f, 0.27f, 1f);
+            if (GUILayout.Button(AndroidApi.GetModName(modId), GUILayout.Height(54)))
+                OverlayController.SelectedMod = modId;
+        }
+
+        GUILayout.FlexibleSpace();
+        GUILayout.EndVertical();
+
+        GUILayout.BeginVertical();
+        GUI.backgroundColor = new Color(0.12f, 0.12f, 0.16f, 1f);
+
+        GUILayout.BeginHorizontal();
+        string title = string.IsNullOrEmpty(OverlayController.SelectedMod)
+            ? "Functions"
+            : AndroidApi.GetModName(OverlayController.SelectedMod);
+        GUILayout.Label(title, GUILayout.Height(40));
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button("X", GUILayout.Width(36), GUILayout.Height(40)))
+            OverlayController.Open = false;
+        GUILayout.EndHorizontal();
+
+        if (!string.IsNullOrEmpty(OverlayController.SelectedMod))
+        {
+            List<ActionItem> actions = AndroidApi.GetActions(OverlayController.SelectedMod);
+            if (actions.Count == 0)
             {
-                bool value = item.Get();
-                bool next = GUILayout.Toggle(value, " " + item.Label);
-                if (next != value) item.Set(next);
+                GUILayout.Label("这个 mod 没有注册功能。");
             }
-            else if (GUILayout.Button(item.Label))
+            else
             {
-                if (item.Run != null) item.Run();
+                for (int i = 0; i < actions.Count; i++)
+                {
+                    ActionItem item = actions[i];
+                    if (item.IsToggle)
+                    {
+                        bool value = item.Get();
+                        GUI.backgroundColor = value
+                            ? new Color(0.25f, 0.55f, 0.35f, 1f)
+                            : new Color(0.22f, 0.22f, 0.30f, 1f);
+                        bool next = GUILayout.Toggle(value, " " + item.Label, GUILayout.Height(58));
+                        if (next != value) item.Set(next);
+                    }
+                    else
+                    {
+                        GUI.backgroundColor = new Color(0.22f, 0.22f, 0.30f, 1f);
+                        if (GUILayout.Button(item.Label, GUILayout.Height(58)))
+                        {
+                            if (item.Run != null) item.Run();
+                        }
+                    }
+                }
             }
         }
 
+        GUILayout.FlexibleSpace();
         GUILayout.EndVertical();
-        GUI.DragWindow(new Rect(0, 0, 1000, 24));
+
+        GUILayout.EndHorizontal();
+        GUI.backgroundColor = old;
+        GUI.DragWindow(new Rect(0, 0, 1000, 26));
     }
 }
-
-
-

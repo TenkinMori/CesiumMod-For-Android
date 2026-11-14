@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using CesiumAndroid;
 using CesiumLoader.SDK.Mods;
 
@@ -21,15 +21,16 @@ public sealed class AndroidSampleMod : ModBase
     {
         AndroidApi.Log("[sample] init, android=" + AndroidApi.IsAndroid + ", screen=" + AndroidApi.ScreenWidth + "x" + AndroidApi.ScreenHeight);
 
-        AndroidApi.RegisterToggle("sample.enabled", "Sample Toggle", () => _enabled, value =>
+        AndroidApi.RegisterToggle("AndroidSampleMod", "sample.enabled", "Sample Toggle", () => _enabled, value =>
         {
             _enabled = value;
             AndroidApi.Log("[sample] toggle=" + value);
         });
 
-        AndroidApi.RegisterButton("sample.log", "Sample Log", () =>
+        AndroidApi.RegisterButton("AndroidSampleMod", "sample.log", "Sample Log", () =>
         {
             AndroidApi.Log("[sample] button pressed");
         });
     }
 }
+
