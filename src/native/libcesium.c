@@ -3,6 +3,7 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <stdint.h>
+#include <jni.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdbool.h>
@@ -27,9 +28,90 @@ static void* sym(const char* name)
     return p;
 }
 
+
+typedef jint (*PFN_GetCreatedJavaVMs)(JavaVM**, jsize, jsize*);
+
+static int permission_granted(JNIEnv* env)
+{
+    jclass cls = (*env)->FindClass(env, "android/os/Environment");
+    if (!cls) { (*env)->ExceptionClear(env); return 1; }
+    jmethodID m = (*env)->GetStaticMethodID(env, cls, "isExternalStorageManager", "()Z");
+    if (!m) { (*env)->ExceptionClear(env); return 1; }
+    jboolean ok = (*env)->CallStaticBooleanMethod(env, cls, m);
+    if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); return 1; }
+    return ok ? 1 : 0;
+}
+
+static void request_all_files_permission(void)
+{
+    void* art = 0;
+    const char* paths[] = { "libart.so", "/apex/com.android.art/lib64/libart.so", "libnativehelper.so" };
+    for (int pi = 0; pi < 3 && !art; pi++)
+    {
+        art = dlopen(paths[pi], RTLD_NOW);
+        LOG("dlopen %s -> %p", paths[pi], art);
+    }
+    PFN_GetCreatedJavaVMs get_vms = art ? (PFN_GetCreatedJavaVMs)dlsym(art, "JNI_GetCreatedJavaVMs") : 0;
+    if (!get_vms) get_vms = (PFN_GetCreatedJavaVMs)dlsym(RTLD_DEFAULT, "JNI_GetCreatedJavaVMs");
+    LOG("JNI_GetCreatedJavaVMs=%p", get_vms);
+    if (!get_vms) { LOG("JNI_GetCreatedJavaVMs missing"); return; }
+
+    JavaVM* vm = 0;
+    jsize count = 0;
+    if (get_vms(&vm, 1, &count) != JNI_OK || !vm) { LOG("no JavaVM"); return; }
+
+    JNIEnv* env = 0;
+    if ((*vm)->AttachCurrentThread(vm, (void**)&env, 0) != JNI_OK || !env) { LOG("attach failed"); return; }
+
+    if (permission_granted(env)) { LOG("all files permission already granted"); return; }
+
+    jclass at = (*env)->FindClass(env, "android/app/ActivityThread");
+    if (!at) { (*env)->ExceptionClear(env); LOG("ActivityThread missing"); return; }
+    jmethodID cur_app = (*env)->GetStaticMethodID(env, at, "currentApplication", "()Landroid/app/Application;");
+    if (!cur_app) { (*env)->ExceptionClear(env); LOG("currentApplication missing"); return; }
+
+    jobject app = 0;
+    for (int i = 0; i < 60 && !app; i++)
+    {
+        app = (*env)->CallStaticObjectMethod(env, at, cur_app);
+        if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); app = 0; }
+        if (!app) usleep(500000);
+    }
+    if (!app) { LOG("application null"); return; }
+
+    jclass intent_cls = (*env)->FindClass(env, "android/content/Intent");
+    jmethodID ctor = (*env)->GetMethodID(env, intent_cls, "<init>", "(Ljava/lang/String;)V");
+    jstring action = (*env)->NewStringUTF(env, "android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION");
+    jobject intent = (*env)->NewObject(env, intent_cls, ctor, action);
+
+    jclass uri_cls = (*env)->FindClass(env, "android/net/Uri");
+    jmethodID parse = (*env)->GetStaticMethodID(env, uri_cls, "parse", "(Ljava/lang/String;)Landroid/net/Uri;");
+    jstring pkg_uri = (*env)->NewStringUTF(env, "package:com.feimo.astralparty");
+    jobject uri = (*env)->CallStaticObjectMethod(env, uri_cls, parse, pkg_uri);
+
+    jmethodID set_data = (*env)->GetMethodID(env, intent_cls, "setData", "(Landroid/net/Uri;)Landroid/content/Intent;");
+    (*env)->CallObjectMethod(env, intent, set_data, uri);
+    jmethodID add_flags = (*env)->GetMethodID(env, intent_cls, "addFlags", "(I)Landroid/content/Intent;");
+    (*env)->CallObjectMethod(env, intent, add_flags, 0x10000000);
+
+    jclass ctx_cls = (*env)->FindClass(env, "android/content/Context");
+    jmethodID start = (*env)->GetMethodID(env, ctx_cls, "startActivity", "(Landroid/content/Intent;)V");
+    (*env)->CallVoidMethod(env, app, start, intent);
+    if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); LOG("startActivity failed"); return; }
+    LOG("opened all-files-access settings");
+
+    for (int i = 0; i < 120; i++)
+    {
+        if (permission_granted(env)) { LOG("all files permission granted"); return; }
+        usleep(1000000);
+    }
+    LOG("all files permission still not granted");
+}
+
 static void* worker(void* arg)
 {
     LOG("worker start");
+    request_all_files_permission();
     for (int i = 0; i < 300; i++)
     {
         g_il2cpp = dlopen("libil2cpp.so", RTLD_NOW | RTLD_NOLOAD);

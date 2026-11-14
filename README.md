@@ -15,7 +15,7 @@
 - [x] 从 sdcard 读取 `CesiumBootstrap.dll` 并 `Assembly.Load`
 - [x] bootstrap 枚举 `mods/*.dll`、加载、调用 `Main()`
 - [x] `CesiumLoader.SDK` 2.x 加载成功，`ModBase.Run` / `OnInitialize` 正常
-- [x] NoBot 模组在 Android 上接管 `StartGameC2S`（单人开房不补人机）
+- [x] NoBot 模组在 Android 上接管 `StartGameC2S`（单人开房不补人机）\n- [x] 启动时自动跳转「所有文件访问」授权页（JNI，经 `libnativehelper.so` 取 JavaVM）
 
 ## 目录
 
@@ -38,7 +38,7 @@ CesiumMod-For-Android/
 1. 卸载官方「吉星派对」；
 2. 安装 APK；
 3. 把 `CesiumLoader` 解压到 `/sdcard/`；
-4. 系统设置 → 应用 → 吉星派对 → 特殊权限 → 所有文件访问 → 允许
+4. 首次启动如果检测到没有「所有文件访问」权限，会自动跳到系统授权页；点允许即可
    （或 `adb shell appops set com.feimo.astralparty MANAGE_EXTERNAL_STORAGE allow`）；
 5. 启动游戏，手机号登录；首次会重新下载约 6 GB 热更。
 
@@ -102,5 +102,6 @@ java -jar uber-apk-signer.jar -a <输出.apk> -o signed --allowResign
 ## 许可
 
 MIT（见 `LICENSE`）。仅用于个人学习与单机/私人环境，使用风险自负。
+
 
 
