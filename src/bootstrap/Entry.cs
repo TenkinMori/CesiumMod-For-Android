@@ -39,6 +39,21 @@ namespace CesiumBootstrap
             Directory.CreateDirectory(Path.Combine(_root, "audio"));
             Directory.CreateDirectory(_mods);
 
+            // 把 mods/<mod>/config.json 迁到 configs/<mod>.json，让配置都在外面
+            try
+            {
+                foreach (string dir in Directory.GetDirectories(_mods))
+                {
+                    string inner = Path.Combine(dir, "config.json");
+                    if (!File.Exists(inner)) continue;
+                    string name = Path.GetFileName(dir);
+                    string outer = Path.Combine(Path.Combine(_root, "configs"), name + ".json");
+                    if (!File.Exists(outer)) File.Copy(inner, outer);
+                    File.Move(inner, inner + ".bak");
+                }
+            }
+            catch { }
+
             Environment.SetEnvironmentVariable("CESIUM_LOADER_DIR", _root);
             Environment.SetEnvironmentVariable("CESIUM_MODS_DIR", _mods);
             Environment.SetEnvironmentVariable("CESIUM_LOG_DIR", Path.Combine(_root, "logs"));
