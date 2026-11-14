@@ -215,8 +215,8 @@ public sealed class OverlayBehaviour : MonoBehaviour
                         GUI.backgroundColor = value
                             ? new Color(0.25f, 0.55f, 0.35f, 1f)
                             : new Color(0.22f, 0.22f, 0.30f, 1f);
-                        bool next = GUILayout.Toggle(value, " " + item.Label, GUILayout.Height(58));
-                        if (next != value) item.Set(next);
+                        string text = item.Label + (value ? "    [ON]" : "    [OFF]");
+                        if (GUILayout.Button(text, GUILayout.Height(58))) item.Set(!value);
                     }
                     else
                     {
