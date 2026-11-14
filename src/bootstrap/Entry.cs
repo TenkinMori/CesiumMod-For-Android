@@ -2,6 +2,7 @@
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Collections.Generic;
 
 namespace CesiumBootstrap
 {
@@ -101,9 +102,15 @@ namespace CesiumBootstrap
                 log.AppendLine("sdk missing: " + sdkPath);
             }
 
-            string[] files;
-            try { files = Directory.GetFiles(_mods, "*.dll"); }
-            catch (Exception e) { files = new string[0]; log.AppendLine("list error: " + e.Message); }
+            List<string> files = new List<string>();
+            try
+            {
+                files.AddRange(Directory.GetFiles(_mods, "*.dll"));
+                foreach (string dir in Directory.GetDirectories(_mods))
+                    files.AddRange(Directory.GetFiles(dir, "*.dll"));
+            }
+            catch (Exception e) { log.AppendLine("list error: " + e.Message); }
+            files.Sort(StringComparer.OrdinalIgnoreCase);
 
             foreach (string file in files)
             {
@@ -123,7 +130,7 @@ namespace CesiumBootstrap
                                 if (a.GetName().Name != "CesiumAndroidApi") continue;
                                 Type apiType = a.GetType("CesiumAndroid.AndroidApi");
                                 MethodInfo setMod = apiType != null ? apiType.GetMethod("SetCurrentMod") : null;
-                                if (setMod != null) setMod.Invoke(null, new object[] { Path.GetFileNameWithoutExtension(file) });
+                                if (setMod != null) setMod.Invoke(null, new object[] { Path.GetFileName(Path.GetDirectoryName(file)) == Path.GetFileName(_mods) ? Path.GetFileNameWithoutExtension(file) : Path.GetFileName(Path.GetDirectoryName(file)) });
                                 break;
                             }
                         }
