@@ -71,6 +71,17 @@ public sealed class OverlayController : ModBase
                 DebugFile("icon decode failed");
                 return;
             }
+            for (int y = 0; y < h / 2; y++)
+            {
+                int a = y * w * 4;
+                int b = (h - 1 - y) * w * 4;
+                for (int i = 0; i < w * 4; i++)
+                {
+                    byte t = rgba[a + i];
+                    rgba[a + i] = rgba[b + i];
+                    rgba[b + i] = t;
+                }
+            }
             Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
             tex.LoadRawTextureData(rgba);
             tex.Apply(false, false);
@@ -92,6 +103,7 @@ public sealed class OverlayBehaviour : MonoBehaviour
     private static bool _dragging;
     private static bool _moved;
     private static Vector2 _downPos;
+    private static Vector2 _dragStartPos;
     private static bool _guiLogged;
 
     private void OnGUI()
@@ -105,13 +117,14 @@ public sealed class OverlayBehaviour : MonoBehaviour
             _dragging = true;
             _moved = false;
             _downPos = Event.current.mousePosition;
+            _dragStartPos = _buttonPos;
         }
 
         if (_dragging)
         {
             if (Event.current.type == EventType.MouseDrag)
             {
-                _buttonPos += Event.current.delta;
+                _buttonPos = _dragStartPos + (Event.current.mousePosition - _downPos);
                 if ((Event.current.mousePosition - _downPos).sqrMagnitude > 36f) _moved = true;
                 Event.current.Use();
             }
