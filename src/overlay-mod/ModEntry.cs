@@ -1,4 +1,6 @@
 ﻿using System;
+using CesiumOverlayMod;
+using System.IO;
 using CesiumLoader.SDK.Mods;
 using CesiumOverlay;
 using UnityEngine;
@@ -16,8 +18,11 @@ public sealed class OverlayController : ModBase
     public override string Name { get { return "Cesium Overlay"; } }
     public override string Version { get { return "0.1.0"; } }
 
+    public static Texture2D Icon;
+
     public override void OnInitialize()
     {
+        LoadIcon();
         try
         {
             GameObject go = new GameObject("CesiumOverlay");
@@ -30,15 +35,46 @@ public sealed class OverlayController : ModBase
             Log.Warn("overlay add failed: " + e);
         }
     }
+
+    private void LoadIcon()
+    {
+        try
+        {
+            byte[] data = File.ReadAllBytes("/sdcard/CesiumLoader/overlay.png");
+            int w, h;
+            byte[] rgba;
+            if (!PngDecoder.TryDecode(data, out w, out h, out rgba))
+            {
+                Log.Warn("overlay icon decode failed");
+                return;
+            }
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.LoadRawTextureData(rgba);
+            tex.Apply(false, false);
+            Icon = tex;
+            OverlayBehaviour.Icon = tex;
+            Log.Info("overlay icon loaded " + w + "x" + h);
+        }
+        catch (Exception e)
+        {
+            Log.Warn("overlay icon load failed: " + e.Message);
+        }
+    }
 }
 
 public sealed class OverlayBehaviour : MonoBehaviour
 {
+    public static Texture2D Icon;
+
     private void OnGUI()
     {
         if (!OverlayController.Open)
         {
-            if (GUI.Button(new Rect(24, 88, 72, 40), "Mods")) OverlayController.Open = true;
+            if (Icon != null)
+            {
+                if (GUI.Button(new Rect(24, 88, 64, 64), Icon)) OverlayController.Open = true;
+            }
+            else if (GUI.Button(new Rect(24, 88, 72, 40), "Mods")) OverlayController.Open = true;
             return;
         }
 
@@ -70,3 +106,4 @@ public sealed class OverlayBehaviour : MonoBehaviour
         GUI.DragWindow(new Rect(0, 0, 1000, 24));
     }
 }
+
