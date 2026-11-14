@@ -6,8 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="CesiumLoader.SDK"><HintPath>libs\CesiumLoader.SDK.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="CesiumOverlayApi"><HintPath>libs\CesiumOverlayApi.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>libs\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.IMGUIModule"><HintPath>libs\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>
+
