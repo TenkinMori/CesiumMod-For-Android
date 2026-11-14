@@ -1,4 +1,4 @@
-# AstralPartyToy-Android
+﻿# CesiumMod For Android
 
 > **游戏：吉星派对（Astral Party）**
 > 非 root / 不用 Shizuku 的 Android 端 CesiumLoader 方案
@@ -20,7 +20,7 @@
 ## 目录
 
 ```text
-AstralPartyToy-Android/
+CesiumMod-For-Android/
 ├─ src/native/libcesium.c          原生 loader（等待 il2cpp，加载 bootstrap）
 ├─ src/bootstrap/                  CesiumBootstrap（加载 SDK 和 mods）
 ├─ tools/                          编译 / 改 libmain / 重打包脚本
