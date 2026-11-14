@@ -21,7 +21,7 @@ namespace CesiumBootstrap
 
         private static void Run()
         {
-            _root = "/sdcard/Android/data/com.feimo.astralparty/files/CesiumLoader";
+            _root = "/sdcard/CesiumLoader";
             _mods = Path.Combine(_root, "mods");
             Directory.CreateDirectory(_root);
             Directory.CreateDirectory(_mods);
@@ -98,5 +98,6 @@ namespace CesiumBootstrap
         }
     }
 }
+
 
 

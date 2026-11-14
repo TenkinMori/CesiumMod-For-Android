@@ -65,7 +65,7 @@ java -jar uber-apk-signer.jar -a <输出.apk> -o signed --allowResign
 ## 设备上的文件
 
 ```text
-/sdcard/Android/data/com.feimo.astralparty/files/CesiumLoader/
+/sdcard/CesiumLoader/
 ├─ CesiumBootstrap.dll
 ├─ CesiumLoader.SDK.dll          （从 PC 的 AstralParty_ModLoader/sdk 复制）
 └─ mods/
@@ -74,6 +74,8 @@ java -jar uber-apk-signer.jar -a <输出.apk> -o signed --allowResign
 ```
 
 改 mod / 配置只动这个目录，不需要重新打包 APK。
+
+> 注意：`/sdcard/CesiumLoader` 是公共目录，APK 需要声明 `MANAGE_EXTERNAL_STORAGE`，并在系统设置里授予「所有文件访问」权限（或 `adb shell appops set com.feimo.astralparty MANAGE_EXTERNAL_STORAGE allow`）。
 
 ## 已知限制
 
@@ -86,3 +88,4 @@ java -jar uber-apk-signer.jar -a <输出.apk> -o signed --allowResign
 ## 许可
 
 MIT（见 `LICENSE`）。仅用于个人学习与单机/私人环境，使用风险自负。
+
